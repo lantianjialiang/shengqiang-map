@@ -1,0 +1,10 @@
+{
+  "name": "shengqiang-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "中国戏曲声腔分布示意图（腾讯地图合规底图 + 可交互标注）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

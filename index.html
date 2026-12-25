@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国戏曲声腔分布示意 · 交互看图</title>
+<style>
+  :root {
+    --paper: #f6f4ef;
+    --card: #fffdf8;
+    --ink: #2b241c;
+    --ink-soft: #6f6557;
+    --line: #ddd4c5;
+    --accent: #a2452f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    max-width: 1420px; margin: 0 auto; padding: 28px 28px 18px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .5px; font-weight: 650; }
+  header .sub { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+  .meta { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill { font-size: 11.5px; color: var(--ink-soft); border: 1px solid var(--line); background: var(--card); border-radius: 100px; padding: 5px 10px; }
+
+  main { max-width: 1420px; margin: 0 auto; padding: 0 28px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+  .map-card, .side { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 16px rgba(43,36,28,.05); }
+  .map-card { overflow: hidden; }
+  .stage { position: relative; background: #e8f1f8; }
+  .stage img { display: block; width: 100%; height: auto; }
+  .ring {
+    position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+    border: 2.5px solid var(--c); border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 12px var(--c);
+    opacity: 0; transition: opacity .2s, transform .2s; transform: scale(.7);
+  }
+  .ring.show { opacity: 1; transform: scale(1); }
+  .ring.pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+
+  .map-foot { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .legend button { border: 0; background: transparent; font: inherit; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 5px; }
+  .legend button:hover, .legend button.active { background: #f0ebe1; }
+  .legend button.off { opacity: .38; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .side { padding: 16px; max-height: 760px; display: flex; flex-direction: column; }
+  .side h2 { margin: 0 0 4px; font-size: 15px; }
+  .side .hint { margin: 0 0 12px; font-size: 11.5px; color: var(--ink-soft); line-height: 1.5; }
+  .group-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.65; background: #f7f3ea; border-left: 3px solid var(--gc); padding: 8px 10px; border-radius: 0 6px 6px 0; margin-bottom: 12px; }
+  .list { overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+  .item { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 11px; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, background .15s; }
+  .item:hover { border-color: var(--c); background: #fdfaf3; }
+  .item.active { border-color: var(--c); background: #fdf6e9; box-shadow: inset 3px 0 0 var(--c); }
+  .item .t { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .item .n { font-size: 11.5px; color: var(--ink-soft); line-height: 1.55; margin-top: 5px; display: none; }
+  .item.active .n { display: block; }
+  .item .loc { font-size: 10.5px; color: #9a8d7b; margin-left: auto; font-weight: 400; }
+
+  footer { max-width: 1420px; margin: 0 auto; padding: 0 28px 36px; font-size: 12px; color: var(--ink-soft); line-height: 1.8; }
+  footer .row { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div>
+  <div class="meta">
+    <span class="pill" id="basemap"></span>
+    <span class="pill">五大声腔 + 藏戏 · 21 个锚点</span>
+    <span class="pill">离线可看 · 零依赖</span>
+  </div>
+</header>
+
+<main>
+  <section class="map-card">
+    <div class="stage" id="stage">
+      <img src="assets/shengqiang-map.webp" alt="中国戏曲声腔分布示意图（腾讯地图合规底图）">
+    </div>
+    <div class="map-foot">
+      <div class="legend" id="legend"></div>
+      <div><a href="assets/shengqiang-map.webp" download="中国戏曲声腔分布示意图.webp">下载高清图</a></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <h2>声腔与发源中心</h2>
+    <p class="hint">点击任一剧种锚点，在图上定位并展开来历说明；点击图例可按声腔筛选。</p>
+    <div class="group-desc" id="groupDesc"></div>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+
+<footer>
+  <div class="row">
+    <span>底图：<span id="basemap2"></span>，国界、省界、台湾与南海诸岛均按标准地图呈现。</span>
+    <span id="disclaimer"></span>
+    <span>相关源码：<a href="map-source.html">腾讯地图渲染源页</a> · <a href="README.md">项目说明与数据出处</a></span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.SHENGQIANG_DATA;
+  document.getElementById('title').textContent = D.meta.title;
+  document.getElementById('subtitle').textContent = D.meta.subtitle;
+  document.getElementById('basemap').textContent = D.meta.baseMap;
+  document.getElementById('basemap2').textContent = D.meta.baseMap;
+  document.getElementById('disclaimer').textContent = D.meta.disclaimer;
+
+  // 与导出图片一致的墨卡托投影参数（腾讯地图 zoom 4，中心 34.2N 106.5E，1100x760 视口缩放到 960 宽）
+  const W = 960, H = 663, VW = 1100, VH = 760, Z = 4, C_LAT = 34.2, C_LNG = 106.5, SCALE = W / VW;
+  const S = 256 * Math.pow(2, Z);
+  const mx = lng => (lng + 180) / 360 * S;
+  const my = lat => {
+    const r = lat * Math.PI / 180;
+    return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * S;
+  };
+  const cx = mx(C_LNG), cy = my(C_LAT);
+  const toXY = (lat, lng) => ({
+    x: (VW / 2 + mx(lng) - cx) * SCALE,
+    y: (VH / 2 + my(lat) - cy) * SCALE,
+  });
+
+  const stage = document.getElementById('stage');
+  const legend = document.getElementById('legend');
+  const list = document.getElementById('list');
+  const groupDesc = document.getElementById('groupDesc');
+  const rings = [];
+  let activeGroup = null;
+  let activeItem = null;
+
+  // 每个锚点一个定位圆环
+  D.groups.forEach(g => {
+    g.points.forEach((p, idx) => {
+      const pos = toXY(p.lat, p.lng);
+      const ring = document.createElement('div');
+      ring.className = 'ring';
+      ring.style.left = (pos.x / W * 100) + '%';
+      ring.style.top = (pos.y / H * 100) + '%';
+      ring.style.setProperty('--c', g.color);
+      stage.appendChild(ring);
+      rings.push({ key: g.key + '-' + idx, group: g.key, el: ring });
+    });
+  });
+
+  function showGroup(key) {
+    activeGroup = key === activeGroup ? null : key;
+    const g = D.groups.find(x => x.key === activeGroup);
+    groupDesc.textContent = g ? g.intro : '按声腔筛选，或直接点击右侧任意剧种锚点查看来历。';
+    groupDesc.style.setProperty('--gc', g ? g.color : '#b6aa97');
+    [...legend.children].forEach(btn => {
+      const k = btn.dataset.key;
+      btn.classList.toggle('active', k === activeGroup);
+      btn.classList.toggle('off', activeGroup !== null && k !== activeGroup);
+    });
+    selectItem(null);
+    renderList();
+  }
+
+  function selectItem(key) {
+    activeItem = key;
+    rings.forEach(r => {
+      const on = key
+        ? r.key === key
+        : activeGroup !== null && r.group === activeGroup;
+      r.el.classList.toggle('show', on);
+      r.el.classList.toggle('pulse', !!key && r.key === key);
+    });
+    [...list.children].forEach(el => el.classList.toggle('active', el.dataset.key === key));
+  }
+
+  function renderList() {
+    list.innerHTML = '';
+    D.groups.filter(g => !activeGroup || g.key === activeGroup).forEach(g => {
+      g.points.forEach((p, idx) => {
+        const key = g.key + '-' + idx;
+        const btn = document.createElement('button');
+        btn.className = 'item' + (key === activeItem ? ' active' : '');
+        btn.dataset.key = key;
+        btn.style.setProperty('--c', g.color);
+        btn.innerHTML = '<div class="t"><i class="dot" style="background:' + g.color + '"></i>' +
+          p.name + '<span class="loc">' + p.lat.toFixed(1) + '°N ' + p.lng.toFixed(1) + '°E</span></div>' +
+          '<div class="n">' + p.note + '</div>';
+        btn.addEventListener('click', () => selectItem(key === activeItem ? null : key));
+        list.appendChild(btn);
+      });
+    });
+  }
+
+  D.groups.forEach(g => {
+    const btn = document.createElement('button');
+    btn.dataset.key = g.key;
+    btn.innerHTML = '<i class="dot" style="background:' + g.color + '"></i>' + g.name + '（' + g.points.length + '）';
+    btn.addEventListener('click', () => showGroup(g.key));
+    legend.appendChild(btn);
+  });
+  showGroup(null);
+})();
+</script>
+</body>
+</html>
