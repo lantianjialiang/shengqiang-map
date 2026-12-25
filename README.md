@@ -4,8 +4,9 @@
 
 ## 怎么查看
 
+- **在线地址（GitHub Pages）**：https://lantianjialiang.github.io/shengqiang-map/ —— 推送 `master` 分支后自动生效，纯静态托管，无需构建。
 - **在 WorkBuddy 预览中**：直接打开 `index.html`，代理会自动注入底图鉴权，无需填 key。
-- **独立部署 / 发给别人**：用自己的腾讯位置服务 Key 打开 `index.html?key=<你的Key>`，或设置 `window.TMAP_KEY`；到[腾讯位置服务控制台](https://lbs.qq.com/dev/console/application/mine)免费申请，并为前端 Key 配置 Referer 白名单（或改由后端代理）。未配置 Key 时页面会给出明确提示，不会是空白。
+- **独立部署 / 发给别人**：直接用 `index.html?key=<你的Key>` 或设置 `window.TMAP_KEY` 指定自己的腾讯位置服务 Key。实测 GitHub Pages 在无 key 时也能加载基础矢量底图，但匿名调用没有配额保障；正式长期对外使用建议到[腾讯位置服务控制台](https://lbs.qq.com/dev/console/application/mine)免费申请 Key，并配置 Referer 白名单（或改由后端代理）。若底图确实加载失败，页面会给出明确提示，不会是空白。
 - **本地服务**：`npm start`，然后访问 `http://127.0.0.1:4173/`（同样需要 Key 或 WorkBuddy 代理）。
 - **只要一张图**：`assets/shengqiang-map.webp` 是从同一合规底图导出的 2200×1520 高清静态图，可直接用于文章或分享。
 
